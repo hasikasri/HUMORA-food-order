@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FOODIE | Online Food Ordering</title>
+<style>
+:root{--orange:#f15a24;--dark:#202124;--cream:#fff8f1;--muted:#707070}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,Helvetica,sans-serif}
+body{background:#fff;color:var(--dark)}
+header{background:linear-gradient(120deg,#251b18,#57301e);color:white;padding:24px 6%;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
+.logo{font-size:30px;font-weight:900;letter-spacing:2px}.logo span{color:#ff9b54}
+header p{color:#f5d9c7;margin-top:5px;font-size:13px}
+.cart-btn{background:var(--orange);border:0;color:white;padding:12px 18px;border-radius:25px;font-weight:bold;cursor:pointer}
+.hero{padding:65px 7%;background:linear-gradient(90deg,rgba(25,15,10,.82),rgba(25,15,10,.25)),url('https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=1600') center/cover;color:white}
+.hero h1{font-size:clamp(34px,6vw,58px);max-width:650px;margin-bottom:14px}.hero p{max-width:540px;line-height:1.7;color:#fff0e7}.hero a{display:inline-block;margin-top:22px;background:var(--orange);color:white;text-decoration:none;padding:13px 22px;border-radius:25px;font-weight:bold}
+main{padding:36px 6% 60px}.intro{text-align:center;margin-bottom:25px}.intro h2{font-size:30px}.intro p{color:var(--muted);margin-top:8px}
+.tools{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin:25px 0}
+#search{width:min(100%,360px);padding:13px 16px;border:1px solid #ddd;border-radius:25px;font-size:15px;outline-color:var(--orange)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.filters button{border:1px solid #eee;background:white;padding:10px 16px;border-radius:22px;cursor:pointer}
+.filters button.active,.filters button:hover{background:var(--orange);color:white;border-color:var(--orange)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:20px}
+.card{border:1px solid #eee;border-radius:16px;overflow:hidden;background:white;box-shadow:0 5px 18px #0000000a;transition:.2s}
+.card:hover{transform:translateY(-4px);box-shadow:0 10px 24px #00000015}
+.card img{width:100%;height:155px;object-fit:cover;background:#f5eee8}
+.info{padding:15px}.tag{font-size:11px;color:var(--orange);font-weight:bold;text-transform:uppercase;letter-spacing:.8px}
+.info h3{margin:7px 0;font-size:17px}.desc{font-size:12px;color:var(--muted);min-height:30px;line-height:1.4}
+.buy{display:flex;align-items:center;justify-content:space-between;margin-top:14px;gap:8px}
+.price{font-weight:800;font-size:18px}.add{border:0;background:#27211e;color:white;border-radius:20px;padding:9px 13px;cursor:pointer}.add:hover{background:var(--orange)}
+.empty{text-align:center;color:var(--muted);padding:35px;grid-column:1/-1}
+.about{margin-top:55px;background:var(--cream);padding:30px;border-radius:18px;text-align:center;line-height:1.7}.about h2{margin-bottom:8px}
+footer{text-align:center;background:#211a17;color:#eee;padding:24px;font-size:13px}
+.overlay{display:none;position:fixed;inset:0;background:#0008;z-index:5;justify-content:flex-end}.overlay.show{display:flex}
+.cart-panel{background:white;width:min(100%,420px);height:100%;padding:22px;overflow:auto;box-shadow:-5px 0 25px #0002}
+.cart-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}.close{border:0;background:#eee;border-radius:50%;width:34px;height:34px;font-size:20px;cursor:pointer}
+.cart-line{display:flex;justify-content:space-between;gap:10px;padding:13px 0;border-bottom:1px solid #eee}.cart-line small{display:block;color:var(--muted);margin-top:4px}
+.qty{display:flex;align-items:center;gap:8px}.qty button{border:0;background:#f1eee9;width:25px;height:25px;border-radius:50%;cursor:pointer}
+.total{display:flex;justify-content:space-between;font-weight:bold;font-size:19px;margin:22px 0}
+.checkout{width:100%;border:0;background:var(--orange);color:white;padding:14px;border-radius:25px;font-weight:bold;cursor:pointer}
+.note{font-size:12px;color:var(--muted);margin-top:12px;line-height:1.5}
+
+.checkout-modal{display:none;position:fixed;inset:0;background:#0009;z-index:8;align-items:center;justify-content:center;padding:16px;overflow:auto}
+.checkout-modal.show{display:flex}.checkout-box{background:#fff;width:min(100%,560px);max-height:92vh;overflow:auto;border-radius:18px;padding:24px;box-shadow:0 15px 45px #0004}
+.checkout-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.checkout-box h2{margin-bottom:6px}.checkout-box .sub{color:var(--muted);font-size:13px;margin-bottom:18px}
+.checkout-form{display:grid;gap:12px}.checkout-form label{font-size:13px;font-weight:bold}.checkout-form input,.checkout-form textarea{width:100%;margin-top:6px;padding:12px;border:1px solid #ddd;border-radius:9px;font-size:14px;outline-color:var(--orange)}
+.checkout-form textarea{min-height:75px;resize:vertical}.pay-options{display:grid;gap:9px;margin:8px 0 14px}.pay-option{display:flex;align-items:center;gap:10px;border:1px solid #eee;padding:12px;border-radius:10px;cursor:pointer}.pay-option input{accent-color:var(--orange)}
+.checkout-summary{background:var(--cream);padding:13px;border-radius:10px;margin:14px 0}.checkout-summary div{display:flex;justify-content:space-between;margin:6px 0;font-size:14px}.checkout-summary .grand{font-weight:bold;font-size:18px;border-top:1px solid #eadbce;padding-top:10px;margin-top:10px}
+.confirmation{text-align:center;padding:22px 5px}.confirm-icon{font-size:48px;margin-bottom:12px}.confirmation p{color:var(--muted);line-height:1.6;margin:12px 0 20px}
+@media(max-width:600px){.checkout-box{padding:18px}.checkout-box h2{font-size:21px}}
+@media(max-width:600px){header{padding:18px 5%}.hero{padding:48px 6%}main{padding:28px 5%}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.card img{height:120px}.info{padding:11px}.info h3{font-size:14px}.desc{font-size:11px}.price{font-size:15px}.add{padding:8px 10px;font-size:12px}}
+</style>
+</head>
+<body>
+<header>
+ <div><div class="logo">FOOD<span>IE</span> 🍽️</div><p>Good Food, Great Mood!</p></div>
+ <button class="cart-btn" onclick="openCart()">🛒 Cart (<span id="cartCount">0</span>)</button>
+</header>
+<section class="hero">
+ <h1>Delicious Food, Delivered with Love</h1>
+ <p>Discover your favourites from crispy snacks and cheesy pizzas to traditional meals, biryani and sweet desserts. Choose your dish and enjoy every bite!</p>
+ <a href="#menu">Explore Menu</a>
+</section>
+<main id="menu">
+ <div class="intro"><h2>Our Delicious Menu</h2><p>50 tasty choices, all in one place.</p></div>
+ <div class="tools"><input id="search" type="search" placeholder="Search your favourite food..." oninput="renderMenu()"></div>
+ <div class="filters" id="filters"></div>
+ <div class="grid" id="foodGrid"></div>
+ <section class="about"><h2>About FOODIE</h2><p>Welcome to FOODIE, your destination for delicious food! Explore a variety of dishes from different cuisines, discover new flavours and enjoy a simple online ordering experience. From everyday favourites to special treats, there is something for everyone.</p><p><b>FOODIE – Every Bite Brings Happiness!</b></p></section>
+</main>
+<footer>© 2026 FOODIE. Made for food lovers. | Good Food, Great Mood!</footer>
+<div class="overlay" id="overlay" onclick="outsideClose(event)">
+ <aside class="cart-panel">
+  <div class="cart-head"><h2>Your Cart</h2><button class="close" onclick="closeCart()">×</button></div>
+  <div id="cartItems"></div>
+  <div class="total"><span>Total</span><span id="cartTotal">₹0</span></div>
+  <button class="checkout" onclick="checkout()">Proceed to Checkout</button>
+  <p class="note">Demo checkout only. No payment or real food order will be placed.</p>
+ </aside>
+</div>
+<div class="checkout-modal" id="checkoutModal" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle">
+ <section class="checkout-box">
+  <div class="checkout-top"><div><h2 id="checkoutTitle">Checkout</h2><p class="sub">Enter your delivery details to complete this demo order.</p></div><button class="close" type="button" onclick="closeCheckout()">×</button></div>
+  <form class="checkout-form" id="checkoutForm" onsubmit="placeOrder(event)">
+   <label>Full Name<input id="customerName" type="text" placeholder="Enter your name" required maxlength="80"></label>
+   <label>Mobile Number<input id="customerPhone" type="tel" placeholder="Enter 10-digit mobile number" required pattern="[0-9]{10}" inputmode="numeric" maxlength="10"></label>
+   <label>Delivery Address<textarea id="customerAddress" placeholder="House number, street, area, city and PIN code" required maxlength="400"></textarea></label>
+   <div><b>Choose Payment Method</b><div class="pay-options">
+    <label class="pay-option"><input type="radio" name="paymentMethod" value="Cash on Delivery" checked> Cash on Delivery</label>
+    <label class="pay-option"><input type="radio" name="paymentMethod" value="UPI (demo only)"> UPI (demo only – no payment will be taken)</label>
+   </div></div>
+   <div class="checkout-summary"><b>Order Summary</b><div><span>Items</span><span id="checkoutItems">0</span></div><div class="grand"><span>Total</span><span id="checkoutTotal">₹0</span></div></div>
+   <button class="checkout" type="submit">Place Demo Order</button>
+   <p class="note">Demo only: no real payment is processed and no order is sent to a restaurant.</p>
+  </form>
+  <div class="confirmation" id="orderConfirmation" hidden><div class="confirm-icon">✅</div><h2>Order Confirmed!</h2><p id="confirmationText">Thank you for choosing FOODIE.</p><button class="checkout" type="button" onclick="finishOrder()">Continue Shopping</button></div>
+ </section>
+</div>
+<script>
+const foods=[
+["Margherita Pizza","Pizza","Classic cheese and tomato pizza",249,"photo-1579751626657-72bc17010498"],
+["Farmhouse Pizza","Pizza","Loaded with fresh vegetables",329,"photo-1513104890138-7c749659a591"],
+["Paneer Tikka Pizza","Pizza","Spiced paneer with melted cheese",349,"photo-1593560708920-61dd98c46a4e"],
+["Veg Burger","Burgers","Crispy patty with fresh vegetables",129,"photo-1568901346375-23c9450c58cd"],
+["Cheese Burger","Burgers","Juicy burger with extra cheese",169,"photo-1550547660-d9450f859349"],
+["Double Patty Burger","Burgers","Two patties with signature sauce",219,"photo-1571091718767-18b5b1457add"],
+["French Fries","Snacks","Golden crispy salted fries",99,"photo-1573080496219-bb080dd4f877"],
+["Peri Peri Fries","Snacks","Fries tossed in peri peri seasoning",119,"photo-1630384060421-cb20d0e0649d"],
+["Veg Nuggets","Snacks","Crunchy golden vegetable nuggets",139,"photo-1562967914-608f82629710"],
+["Samosa","Snacks","Flaky pastry with spiced potato filling",30,"photo-1601050690597-df0568f70950"],
+["Veg Biryani","Biryani","Aromatic rice with vegetables and spices",180,"photo-1563379091339-03246963d96a"],
+["Chicken Biryani","Biryani","Fragrant biryani with tender chicken",240,"photo-1633945274405-b6c8069047b0"],
+["Paneer Biryani","Biryani","Basmati rice with spiced paneer",210,"photo-1642821373181-696a54913e93"],
+["Egg Biryani","Biryani","Flavourful rice served with boiled egg",190,"photo-1631515242808-497c3fbd3972"],
+["Mushroom Biryani","Biryani","Mushrooms cooked with aromatic spices",200,"photo-1599043513900-ed6fe01d3833"],
+["Idli Sambar","South Indian","Soft idlis with hot sambar",50,"photo-1589301760014-d929f3979dbc"],
+["Masala Dosa","South Indian","Crispy dosa with potato masala",90,"photo-1668236543090-82eba5ee5976"],
+["Plain Dosa","South Indian","Classic thin and crispy dosa",70,"photo-1630383249896-424e482df921"],
+["Pongal","South Indian","Comforting rice and lentil pongal",80,"photo-1630383249896-424e482df921"],
+["Poori Masala","South Indian","Puffy pooris with potato masala",85,"photo-1626132647523-66f5bf380027"],
+["Veg Fried Rice","Chinese","Wok-tossed rice with vegetables",150,"photo-1603133872878-684f208fb84b"],
+["Schezwan Fried Rice","Chinese","Spicy rice with Schezwan sauce",170,"photo-1512058564366-18510be2db19"],
+["Veg Hakka Noodles","Chinese","Stir-fried noodles and vegetables",150,"photo-1585032226651-759b368d7246"],
+["Paneer Noodles","Chinese","Noodles tossed with paneer",180,"photo-1585032226651-759b368d7246"],
+["Gobi Manchurian","Chinese","Crispy cauliflower in tangy sauce",160,"photo-1626132647523-66f5bf380027"],
+["Paneer Butter Masala","Main Course","Paneer in creamy tomato gravy",220,"photo-1631452180519-c014fe946bc7"],
+["Dal Tadka","Main Course","Yellow lentils tempered with spices",150,"photo-1546833999-b9f581a1996d"],
+["Chole Bhature","Main Course","Spiced chickpeas with fluffy bhature",160,"photo-1626132647523-66f5bf380027"],
+["Veg Pulao","Main Course","Mildly spiced vegetable rice",140,"photo-1596797038530-2c107229654b"],
+["Chapati with Kurma","Main Course","Soft chapatis with vegetable kurma",120,"photo-1547592180-85f173990554"],
+["Chocolate Cake","Desserts","Rich and soft chocolate cake",120,"photo-1578985545062-69928b1d9587"],
+["Black Forest Cake","Desserts","Chocolate cake with cream and cherry",140,"photo-1578985545062-69928b1d9587"],
+["Gulab Jamun","Desserts","Soft sweets soaked in sugar syrup",60,"photo-1666190092159-6f4b7b9f3b4e"],
+["Brownie","Desserts","Chocolate brownie with a fudgy centre",110,"photo-1606313564200-e75d5e30476c"],
+["Fruit Salad","Desserts","Fresh seasonal fruits",90,"photo-1490474418585-ba9bad8fd0ea"],
+["Vanilla Milkshake","Drinks","Chilled creamy vanilla shake",100,"photo-1572490122747-3968b75cc699"],
+["Chocolate Milkshake","Drinks","Thick chocolate milkshake",120,"photo-1572490122747-3968b75cc699"],
+["Fresh Lime Juice","Drinks","Refreshing sweet lime drink",60,"photo-1513558161293-c77d3e2c4d8"],
+["Mango Juice","Drinks","Sweet and refreshing mango juice",80,"photo-1622597467836-f3285f2131b8"],
+["Cold Coffee","Drinks","Chilled coffee with a creamy finish",110,"photo-1461023058943-07fcbe16d735"],
+["Vanilla Ice Cream","Ice Cream","Classic smooth vanilla scoop",70,"photo-1501446529957-6226bd447c46"],
+["Chocolate Ice Cream","Ice Cream","Rich chocolate ice cream",80,"photo-1563805042-7684c019e1cb"],
+["Strawberry Ice Cream","Ice Cream","Sweet strawberry flavoured scoop",80,"photo-1497034825429-c343d7c6a68f"],
+["Butterscotch Ice Cream","Ice Cream","Creamy butterscotch with crunchy bits",90,"photo-1501446529957-6226bd447c46"],
+["Kulfi","Ice Cream","Traditional creamy Indian kulfi",60,"photo-1560008581-09826d1de69e"],
+["Chicken Wrap","Wraps","Soft wrap with seasoned chicken",190,"photo-1626700051175-6818013e1d4f"],
+["Paneer Wrap","Wraps","Paneer and vegetables in a soft wrap",160,"photo-1626700051175-6818013e1d4f"],
+["Veg Sandwich","Wraps","Fresh vegetable and cheese sandwich",110,"photo-1528735602780-2552fd46c7af"],
+["Grilled Cheese Sandwich","Wraps","Toasted bread with melted cheese",130,"photo-1528735602780-2552fd46c7af"],
+["Onion Pakora","Snacks","Crispy onion fritters with spices",70,"photo-1601050690597-df0568f70950"]
+];
+const categories=["All","Pizza","Burgers","Snacks","Biryani","South Indian","Chinese","Main Course","Desserts","Drinks","Ice Cream","Wraps"];
+let active="All",cart={};
+const grid=document.getElementById("foodGrid");
+function imageUrl(id){return id.startsWith(" ")?"":`https://images.unsplash.com/${id}?auto=format&fit=crop&w=700&q=80`}
+function renderFilters(){document.getElementById("filters").innerHTML=categories.map(c=>`<button class="${c===active?'active':''}" onclick="setCategory('${c}')">${c}</button>`).join("")}
+function setCategory(c){active=c;renderFilters();renderMenu()}
+function renderMenu(){
+ const q=document.getElementById("search").value.toLowerCase();
+ const list=foods.map((f,i)=>({f,i})).filter(({f})=>(active==="All"||f[1]===active)&&(f[0]+" "+f[1]+" "+f[2]).toLowerCase().includes(q));
+ grid.innerHTML=list.length?list.map(({f,i})=>`<article class="card">
+ <img src="${imageUrl(f[4])}" alt="${f[0]}" loading="lazy" onerror="this.src='https://placehold.co/600x400/fff0e6/f15a24?text=FOODIE'">
+ <div class="info"><div class="tag">${f[1]}</div><h3>${f[0]}</h3><p class="desc">${f[2]}</p><div class="buy"><span class="price">₹${f[3]}</span><button class="add" onclick="addToCart(${i})">+ Add</button></div></div></article>`).join(""):'<div class="empty">No dishes found. Try another search.</div>';
+}
+function addToCart(i){cart[i]=(cart[i]||0)+1;updateCart()}
+function changeQty(i,d){cart[i]=(cart[i]||0)+d;if(cart[i]<=0)delete cart[i];updateCart()}
+function updateCart(){
+ let count=Object.values(cart).reduce((a,b)=>a+b,0),total=0;
+ document.getElementById("cartCount").textContent=count;
+ const entries=Object.entries(cart);
+ document.getElementById("cartItems").innerHTML=entries.length?entries.map(([i,q])=>{let f=foods[i];total+=f[3]*q;return `<div class="cart-line"><div><b>${f[0]}</b><small>₹${f[3]} × ${q}</small></div><div class="qty"><button onclick="changeQty(${i},-1)">−</button>${q}<button onclick="changeQty(${i},1)">+</button></div></div>`}).join(""):'<p class="empty">Your cart is empty. Add a delicious dish!</p>';
+ document.getElementById("cartTotal").textContent="₹"+total;
+}
+function openCart(){document.getElementById("overlay").classList.add("show")}
+function closeCart(){document.getElementById("overlay").classList.remove("show")}
+function outsideClose(e){if(e.target.id==="overlay")closeCart()}
+function checkout(){
+ if(!Object.keys(cart).length){alert("Your cart is empty. Please add a dish first.");return}
+ const itemCount=Object.values(cart).reduce((a,b)=>a+b,0);
+ const total=Object.entries(cart).reduce((sum,[i,q])=>sum+foods[Number(i)][3]*q,0);
+ document.getElementById("checkoutItems").textContent=itemCount;
+ document.getElementById("checkoutTotal").textContent="₹"+total;
+ document.getElementById("checkoutForm").hidden=false;
+ document.getElementById("orderConfirmation").hidden=true;
+ document.getElementById("checkoutModal").classList.add("show");
+}
+function closeCheckout(){document.getElementById("checkoutModal").classList.remove("show")}
+function placeOrder(event){
+ event.preventDefault();
+ const name=document.getElementById("customerName").value.trim();
+ const method=document.querySelector('input[name="paymentMethod"]:checked').value;
+ if(!name){alert("Please enter your name.");return}
+ const total=Object.entries(cart).reduce((sum,[i,q])=>sum+foods[Number(i)][3]*q,0);
+ document.getElementById("checkoutForm").hidden=true;
+ document.getElementById("orderConfirmation").hidden=false;
+ document.getElementById("confirmationText").textContent=`Thank you, ${name}! Your demo order total is ₹${total}. Selected method: ${method}. No real payment or restaurant order has been made.`;
+}
+function finishOrder(){cart={};updateCart();closeCheckout();closeCart();document.getElementById("checkoutForm").reset();}
+
+renderFilters();renderMenu();updateCart();
+</script>
+</body>
+</html>
